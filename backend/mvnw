@@ -1,0 +1,25 @@
+#!/bin/sh
+# Maven wrapper for Enterprise RAG Pipeline
+
+# Resolve project base directory
+BASEDIR=$(dirname "$0")
+
+# Use JAVA_HOME if set, otherwise find java
+if [ -n "$JAVA_HOME" ] ; then
+    JAVA_CMD="$JAVA_HOME/bin/java"
+else
+    JAVA_CMD="java"
+fi
+
+# Download Maven if not present
+MVN_VERSION="3.9.6"
+MVN_HOME="$BASEDIR/.mvn/wrapper/maven-wrapper.jar"
+
+if [ ! -f "$MVN_HOME" ]; then
+    echo "Downloading Maven wrapper..."
+    mkdir -p "$BASEDIR/.mvn/wrapper"
+    curl -fsSL "https://repo.maven.apache.org/maven2/org/apache/maven/wrapper/maven-wrapper/$MVN_VERSION/maven-wrapper-$MVN_VERSION.jar" -o "$MVN_HOME"
+fi
+
+# Run Maven
+exec "$JAVA_CMD" -jar "$MVN_HOME" "$@"

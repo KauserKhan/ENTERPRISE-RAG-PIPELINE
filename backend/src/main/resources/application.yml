@@ -1,0 +1,121 @@
+# Enterprise RAG Pipeline Configuration
+# Application Settings
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: enterprise-rag-pipeline
+  
+  # PostgreSQL Database Configuration
+  datasource:
+    url: jdbc:postgresql://localhost:5432/rag_enterprise
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  
+  # JPA/Hibernate Configuration
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        jdbc:
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+  
+  # File Upload Configuration
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 100MB
+      max-request-size: 200MB
+  
+  # AI/OpenAI Configuration
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:your-openai-api-key}
+      embedding:
+        model: text-embedding-3
+        dimensions: 1536
+      chat:
+        model: gpt-4-turbo-preview
+        temperature: 0.7
+        max-tokens: 2000
+
+# Pinecone Configuration
+pinecone:
+  api-key: ${PINECONE_API_KEY:your-pinecone-api-key}
+  environment: us-east-1
+  index-name: rag-enterprise-index
+  cloud: aws
+  dimension: 1536
+  metric: cosine
+
+# Application-Specific Configuration
+app:
+  # Async Processing Pool
+  async:
+    core-pool-size: 10
+    max-pool-size: 50
+    queue-capacity: 500
+    thread-name-prefix: rag-async-
+  
+  # Document Chunking
+  chunk:
+    size: 512
+    overlap: 50
+    min-chunk-size: 100
+  
+  # Hybrid Search Weights
+  hybrid:
+    vector-weight: 0.7
+    bm25-weight: 0.3
+    top-k: 20
+    rrf-k: 60
+  
+  # Storage
+  storage:
+    upload-dir: ./uploads
+    temp-dir: ./temp
+  
+  # Pinecone Sync
+  sync:
+    batch-size: 100
+    enabled: true
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    com.enterprise.rag: DEBUG
+    org.springframework.ai: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/rag-pipeline.log
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: enterprise-rag-pipeline
